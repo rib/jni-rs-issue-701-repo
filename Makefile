@@ -19,28 +19,14 @@ DeadlockRepro.class: DeadlockRepro.java
 run: all
 	java -Djava.library.path=mylib/target/debug DeadlockRepro
 
-# Run with diagnostic JVM flags for Windows (use this to debug the deadlock)
-# Note: On Windows cmd.exe, use ^ for line continuation instead of \
+# Run with diagnostic JVM flags (use this to debug the deadlock)
 run-debug: all
-	java -Djava.library.path=mylib/target/debug \
-		-XX:+UnlockDiagnosticVMOptions \
-		-XX:+SafepointTimeout \
-		-XX:SafepointTimeoutDelay=5000 \
-		-Xlog:safepoint=debug \
-		DeadlockRepro
+	java -Djava.library.path=mylib/target/debug -XX:+UnlockDiagnosticVMOptions -XX:+SafepointTimeout -XX:SafepointTimeoutDelay=5000 -Xlog:safepoint=debug DeadlockRepro
 
 # Run with custom parameters
 # Example: make run-custom NATIVE_SPAWNERS=8 JAVA_SPAWNERS=8 NATIVE_THREADS=20
 run-custom: all
-	java -Djava.library.path=mylib/target/debug \
-		-DnativeSpawners=$(NATIVE_SPAWNERS) \
-		-DjavaSpawners=$(JAVA_SPAWNERS) \
-		-DnativeThreads=$(NATIVE_THREADS) \
-		-XX:+UnlockDiagnosticVMOptions \
-		-XX:+SafepointTimeout \
-		-XX:SafepointTimeoutDelay=5000 \
-		-Xlog:safepoint=debug \
-		DeadlockRepro
+	java -Djava.library.path=mylib/target/debug -DnativeSpawners=$(NATIVE_SPAWNERS) -DjavaSpawners=$(JAVA_SPAWNERS) -DnativeThreads=$(NATIVE_THREADS) -XX:+UnlockDiagnosticVMOptions -XX:+SafepointTimeout -XX:SafepointTimeoutDelay=5000 -Xlog:safepoint=debug DeadlockRepro
 
 # Clean build artifacts
 clean:
