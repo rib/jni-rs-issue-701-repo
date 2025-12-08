@@ -1,0 +1,14 @@
+# Rust build artifacts
+mylib/target/
+
+# Java compiled classes
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
