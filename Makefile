@@ -17,7 +17,7 @@ DeadlockRepro.class: DeadlockRepro.java
 
 # Run the reproducer with safepoint diagnostics
 run: all
-	java -Djava.library.path=mylib/target/debug -XX:+UnlockDiagnosticVMOptions -XX:+SafepointTimeout -XX:SafepointTimeoutDelay=5000 -Xlog:safepoint=trace:stdout DeadlockRepro
+	java -Djava.library.path=mylib/target/debug -XX:+UnlockDiagnosticVMOptions -XX:+SafepointTimeout -XX:SafepointTimeoutDelay=5000 -Xlog:safepoint=debug:stdout DeadlockRepro
 
 # Clean build artifacts
 clean:
