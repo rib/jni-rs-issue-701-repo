@@ -33,6 +33,23 @@ public class DeadlockRepro {
         System.out.println("Look for safepoint timeout warnings in the JVM logs.");
         System.out.println();
 
+        // Start a thread that continuously triggers GC to force safepoints.
+        // Safepoints are critical to reproducing the deadlock - the detaching
+        // thread gets stuck waiting for a safepoint while holding the Loader Lock.
+        Thread gcThread = new Thread(() -> {
+            while (!Thread.currentThread().isInterrupted()) {
+                System.gc();
+                try {
+                    Thread.sleep(1);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }, "GC-Trigger-Thread");
+        gcThread.setDaemon(true);
+        gcThread.start();
+
         for (int i = 0; i < iterations; i++) {
             // Spawn native threads that will attach to JVM and then terminate.
             // When they terminate, TLS destructor calls DetachCurrentThread.
