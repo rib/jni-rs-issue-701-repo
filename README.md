@@ -2,6 +2,8 @@
 
 Minimal reproducer for [jni-rs issue #701](https://github.com/jni-rs/jni-rs/issues/701): Deadlock due to `DetachCurrentThread` on Windows.
 
+Inspired by [apache/opendal#6869](https://github.com/apache/opendal/issues/6869).
+
 ## The Problem
 
 On Windows, a deadlock can occur when:
@@ -57,17 +59,25 @@ java -Djava.library.path=mylib/target/debug ^
 
 ### Custom parameters:
 ```bash
-make run-custom ITERATIONS=5000 NATIVE_THREADS=20 JAVA_THREADS=10
+make run-custom NATIVE_SPAWNERS=8 JAVA_SPAWNERS=8 NATIVE_THREADS=20
 ```
 
 Or directly:
 ```bash
 java -Djava.library.path=mylib/target/debug \
-     -Diterations=5000 \
+     -DnativeSpawners=8 \
+     -DjavaSpawners=8 \
      -DnativeThreads=20 \
-     -DjavaThreads=10 \
      DeadlockRepro
 ```
+
+## Configuration
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `nativeSpawners` | 4 | Number of threads continuously spawning native threads |
+| `javaSpawners` | 4 | Number of threads continuously spawning Java threads |
+| `nativeThreads` | 10 | Native threads spawned per batch |
 
 ## JVM Diagnostic Flags
 
@@ -78,17 +88,16 @@ java -Djava.library.path=mylib/target/debug \
 
 ## Expected Behavior
 
-- **If deadlock occurs**: The program will hang. JVM logs will show safepoint timeout warnings.
-- **If no deadlock**: The program completes and prints "Completed N iterations without deadlock."
+- **If deadlock occurs**: The program will hang and stop printing status messages. JVM logs will show safepoint timeout warnings.
+- **If no deadlock**: The program continues printing status messages indefinitely.
 
-The deadlock is timing-dependent and may require multiple runs to reproduce.
+The deadlock is timing-dependent. The program runs until the deadlock occurs or you terminate it.
 
 ## How It Works
 
-1. `DeadlockRepro.java` calls native method `spawnNativeThreads(count)`
-2. The Rust code spawns `count` native threads
-3. Each native thread attaches to the JVM via `attach_current_thread()`
-4. The thread does minimal work and then terminates
-5. On termination, the TLS destructor calls `DetachCurrentThread`
-6. Meanwhile, Java code spawns new Java threads
-7. Under the right timing conditions, this triggers the deadlock
+1. Multiple "native spawner" threads continuously call `spawnNativeThreads()`
+2. The Rust code spawns native threads that attach to the JVM and immediately terminate
+3. On termination, the TLS destructor calls `DetachCurrentThread` while holding the Windows Loader Lock
+4. Simultaneously, "Java spawner" threads continuously create new Java threads
+5. The main thread continuously calls `System.gc()` to force safepoints
+6. Under the right timing conditions, a native thread gets stuck at a safepoint while holding the Loader Lock, and a new Java thread blocks trying to acquire it → deadlock

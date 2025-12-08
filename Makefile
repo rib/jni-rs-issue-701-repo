@@ -30,12 +30,12 @@ run-debug: all
 		DeadlockRepro
 
 # Run with custom parameters
-# Example: make run-custom ITERATIONS=5000 NATIVE_THREADS=20 JAVA_THREADS=10
+# Example: make run-custom NATIVE_SPAWNERS=8 JAVA_SPAWNERS=8 NATIVE_THREADS=20
 run-custom: all
 	java -Djava.library.path=mylib/target/debug \
-		-Diterations=$(ITERATIONS) \
+		-DnativeSpawners=$(NATIVE_SPAWNERS) \
+		-DjavaSpawners=$(JAVA_SPAWNERS) \
 		-DnativeThreads=$(NATIVE_THREADS) \
-		-DjavaThreads=$(JAVA_THREADS) \
 		-XX:+UnlockDiagnosticVMOptions \
 		-XX:+SafepointTimeout \
 		-XX:SafepointTimeoutDelay=5000 \
