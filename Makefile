@@ -1,6 +1,6 @@
 # Makefile for jni-rs issue #701 deadlock reproducer
 
-.PHONY: all lib java run run-debug clean
+.PHONY: all lib java run clean
 
 # Default target: build everything
 all: lib java
@@ -15,18 +15,9 @@ java: DeadlockRepro.class
 DeadlockRepro.class: DeadlockRepro.java
 	javac DeadlockRepro.java
 
-# Run the reproducer (basic)
+# Run the reproducer with safepoint diagnostics
 run: all
-	java -Djava.library.path=mylib/target/debug DeadlockRepro
-
-# Run with diagnostic JVM flags (use this to debug the deadlock)
-run-debug: all
-	java -Djava.library.path=mylib/target/debug -XX:+UnlockDiagnosticVMOptions -XX:+SafepointTimeout -XX:SafepointTimeoutDelay=5000 -Xlog:safepoint=debug DeadlockRepro
-
-# Run with custom parameters
-# Example: make run-custom NATIVE_SPAWNERS=8 JAVA_SPAWNERS=8 NATIVE_THREADS=20
-run-custom: all
-	java -Djava.library.path=mylib/target/debug -DnativeSpawners=$(NATIVE_SPAWNERS) -DjavaSpawners=$(JAVA_SPAWNERS) -DnativeThreads=$(NATIVE_THREADS) -XX:+UnlockDiagnosticVMOptions -XX:+SafepointTimeout -XX:SafepointTimeoutDelay=5000 -Xlog:safepoint=debug DeadlockRepro
+	java -Djava.library.path=mylib/target/debug -XX:+UnlockDiagnosticVMOptions -XX:+SafepointTimeout -XX:SafepointTimeoutDelay=5000 -Xlog:safepoint=trace:stdout DeadlockRepro
 
 # Clean build artifacts
 clean:
