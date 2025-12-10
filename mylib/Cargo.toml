@@ -4,7 +4,8 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-jni = "0.21"
+#jni = { version = "0.21", path = "../../jni-rs/crates/jni" }
+jni = { version = "0.21", git="https://github.com/jni-rs/jni-rs", branch = "rib/pr/windows-fls-alloc" }
 
 [lib]
 crate-type = ["cdylib"]
